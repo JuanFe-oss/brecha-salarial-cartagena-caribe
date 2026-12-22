@@ -44,7 +44,7 @@ importar_modulo_caribe <- function(patron_archivo) {
     # Leer el archivo .dta de Stata
     temp_df <- read_dta(archivos[i])
     
-    # Pasar todos los nombres de columnas a minúsculas para evitar discordancias entre meses
+    # Pasar todos los nombres de columnas a minúsculas para manejar un mismo formato entre meses
     colnames(temp_df) <- tolower(colnames(temp_df))
     
     # Limpieza y estandarización de la variable de departamento (dpto)
@@ -58,7 +58,7 @@ importar_modulo_caribe <- function(patron_archivo) {
         dpto_clean = str_pad(dpto_clean, width = 2, pad = "0")
       )
     
-    # Filtrar de inmediato para conservar solo la Región Caribe (así la RAM no colapsa)
+    # Filtramos para conservar solo la Región Caribe 
     temp_caribe <- temp_df %>% 
       filter(dpto_clean %in% departamentos_caribe) %>% 
       mutate(dpto = dpto_clean) %>% 
@@ -67,7 +67,7 @@ importar_modulo_caribe <- function(patron_archivo) {
     lista_df[[i]] <- temp_caribe
   }
   
-  # Unir todos los meses en un único data frame
+  # Unimos todos los meses en un único data frame
   modulo_unificado <- bind_rows(lista_df)
   return(modulo_unificado)
 }
@@ -90,4 +90,4 @@ print("--- PROCESANDO OCUPADOS ---")
 ocupados_caribe <- importar_modulo_caribe("Ocupados")
 saveRDS(ocupados_caribe, here("output_temp", "ocupados_caribe.rds"))
 
-print("¡PROCESO FINALIZADO CON ÉXITO! Los archivos filtrados están guardados en 'output_temp'.")
+print("Los archivos filtrados están guardados en 'output_temp'.")
